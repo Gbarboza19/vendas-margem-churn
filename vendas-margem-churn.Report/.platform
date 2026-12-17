@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "vendas-margem-churn"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "248156a4-0806-5664-922b-0fdfb6e1c572"
+  }
+}

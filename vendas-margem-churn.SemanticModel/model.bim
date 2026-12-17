@@ -1,0 +1,1018 @@
+{
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "pt-BR",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "pt-BR",
+    "tables": [
+      {
+        "name": "fVendas",
+        "lineageTag": "e523b560-e841-5731-bea3-9c552962628d",
+        "columns": [
+          {
+            "name": "Pedido",
+            "dataType": "string",
+            "sourceColumn": "Pedido",
+            "lineageTag": "bc173e95-13a5-554a-ab4b-9f22cef83f02",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Data",
+            "dataType": "dateTime",
+            "sourceColumn": "Data",
+            "lineageTag": "569c1dd2-862b-5e52-924b-bd0943257a48",
+            "summarizeBy": "none",
+            "formatString": "dd/mm/yyyy",
+            "isHidden": true
+          },
+          {
+            "name": "ID Cliente",
+            "dataType": "string",
+            "sourceColumn": "ID Cliente",
+            "lineageTag": "d6025ccd-4403-502b-bf9e-910a9b0c4ab1",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ID Produto",
+            "dataType": "string",
+            "sourceColumn": "ID Produto",
+            "lineageTag": "e8dba03b-dade-512c-9a9a-94711d48f368",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Canal",
+            "dataType": "string",
+            "sourceColumn": "Canal",
+            "lineageTag": "45b7b311-cf58-585a-ae0f-605930c8c9e0",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Quantidade",
+            "dataType": "int64",
+            "sourceColumn": "Quantidade",
+            "lineageTag": "7e62adb3-5c14-50b4-938d-aeef6b786660",
+            "summarizeBy": "none",
+            "formatString": "0",
+            "isHidden": true
+          },
+          {
+            "name": "Valor Bruto",
+            "dataType": "double",
+            "sourceColumn": "Valor Bruto",
+            "lineageTag": "e9d6deab-e286-5349-917b-66cc6b434d8e",
+            "summarizeBy": "none",
+            "formatString": "#,##0.00",
+            "isHidden": true
+          },
+          {
+            "name": "Valor Desconto",
+            "dataType": "double",
+            "sourceColumn": "Valor Desconto",
+            "lineageTag": "5fb39062-d252-5123-a449-cfdcf60f8aea",
+            "summarizeBy": "none",
+            "formatString": "#,##0.00",
+            "isHidden": true
+          },
+          {
+            "name": "Custo",
+            "dataType": "double",
+            "sourceColumn": "Custo",
+            "lineageTag": "6e83c1af-d15e-5d6e-a0a6-e9a9e778192a",
+            "summarizeBy": "none",
+            "formatString": "#,##0.00",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fVendas",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    ComPedido = Table.NestedJoin(stgItens, {\"pedido_id\"}, stgPedidos, {\"pedido_id\"}, \"pedido\", JoinKind.Inner),",
+                "    ColunasPedido = Table.ExpandTableColumn(ComPedido, \"pedido\", {\"data_pedido\", \"cliente_id\", \"canal\"}),",
+                "    ComProduto = Table.NestedJoin(ColunasPedido, {\"produto_id\"}, dProduto, {\"ID Produto\"}, \"produto\", JoinKind.Inner),",
+                "    ColunasProduto = Table.ExpandTableColumn(ComProduto, \"produto\", {\"Custo Unitário\"}),",
+                "    ValorBruto = Table.AddColumn(ColunasProduto, \"Valor Bruto\", each [quantidade] * [preco_unitario], type number),",
+                "    ValorDesconto = Table.AddColumn(ValorBruto, \"Valor Desconto\", each [Valor Bruto] * [desconto_pct] / 100, type number),",
+                "    CustoTotal = Table.AddColumn(ValorDesconto, \"Custo\", each [quantidade] * [Custo Unitário], type number),",
+                "    Renomeadas = Table.RenameColumns(CustoTotal, {{\"pedido_id\", \"Pedido\"}, {\"produto_id\", \"ID Produto\"}, {\"cliente_id\", \"ID Cliente\"}, {\"canal\", \"Canal\"}, {\"data_pedido\", \"Data\"}, {\"quantidade\", \"Quantidade\"}}),",
+                "    Selecionadas = Table.SelectColumns(Renomeadas, {\"Pedido\", \"Data\", \"ID Cliente\", \"ID Produto\", \"Canal\", \"Quantidade\", \"Valor Bruto\", \"Valor Desconto\", \"Custo\"})",
+                "in",
+                "    Selecionadas"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "fDevolucoes",
+        "lineageTag": "d1cd2310-1d6d-5c1a-a763-c1f08a7bc05e",
+        "columns": [
+          {
+            "name": "Pedido",
+            "dataType": "string",
+            "sourceColumn": "Pedido",
+            "lineageTag": "28e98dd1-3044-5c71-a7fc-b885f02fe478",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Data",
+            "dataType": "dateTime",
+            "sourceColumn": "Data",
+            "lineageTag": "d1f97f24-9df8-58af-a3b4-94fc12704ede",
+            "summarizeBy": "none",
+            "formatString": "dd/mm/yyyy",
+            "isHidden": true
+          },
+          {
+            "name": "ID Cliente",
+            "dataType": "string",
+            "sourceColumn": "ID Cliente",
+            "lineageTag": "c0b81fe4-c83c-5a8b-a5fe-afee6f9c5220",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ID Produto",
+            "dataType": "string",
+            "sourceColumn": "ID Produto",
+            "lineageTag": "8f94efe2-a20d-5e41-8849-b49639056bea",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Canal",
+            "dataType": "string",
+            "sourceColumn": "Canal",
+            "lineageTag": "5cdf0363-b927-57aa-8b63-72bcfb2e7ca8",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Motivo Devolução",
+            "dataType": "string",
+            "sourceColumn": "Motivo Devolução",
+            "lineageTag": "f2da9dc6-12ad-5ef0-9058-20577091059c",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Quantidade Devolvida",
+            "dataType": "int64",
+            "sourceColumn": "Quantidade Devolvida",
+            "lineageTag": "375ea6dc-b256-5fd4-ba8a-6df61fdc07e5",
+            "summarizeBy": "none",
+            "formatString": "0",
+            "isHidden": true
+          },
+          {
+            "name": "Valor Devolvido",
+            "dataType": "double",
+            "sourceColumn": "Valor Devolvido",
+            "lineageTag": "e9de4a5c-0bd5-55ce-806a-47b8622860d3",
+            "summarizeBy": "none",
+            "formatString": "#,##0.00",
+            "isHidden": true
+          },
+          {
+            "name": "Custo Recuperado",
+            "dataType": "double",
+            "sourceColumn": "Custo Recuperado",
+            "lineageTag": "cbd8687c-3917-5906-8223-4d0cf8bcc718",
+            "summarizeBy": "none",
+            "formatString": "#,##0.00",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fDevolucoes",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    ComVenda = Table.NestedJoin(stgDevolucoes, {\"pedido_id\", \"produto_id\"}, fVendas, {\"Pedido\", \"ID Produto\"}, \"venda\", JoinKind.Inner),",
+                "    ColunasVenda = Table.ExpandTableColumn(ComVenda, \"venda\", {\"ID Cliente\", \"Canal\", \"Quantidade\", \"Valor Bruto\", \"Valor Desconto\", \"Custo\"}, {\"ID Cliente\", \"Canal\", \"qtd_vendida\", \"valor_bruto\", \"valor_desconto\", \"custo\"}),",
+                "    ValorDevolvido = Table.AddColumn(ColunasVenda, \"Valor Devolvido\", each [quantidade] * ([valor_bruto] - [valor_desconto]) / [qtd_vendida], type number),",
+                "    CustoRecuperado = Table.AddColumn(ValorDevolvido, \"Custo Recuperado\", each if [motivo] = \"Defeito\" then 0 else [quantidade] * [custo] / [qtd_vendida], type number),",
+                "    Renomeadas = Table.RenameColumns(CustoRecuperado, {{\"pedido_id\", \"Pedido\"}, {\"produto_id\", \"ID Produto\"}, {\"data_devolucao\", \"Data\"}, {\"quantidade\", \"Quantidade Devolvida\"}, {\"motivo\", \"Motivo Devolução\"}}),",
+                "    Selecionadas = Table.SelectColumns(Renomeadas, {\"Pedido\", \"Data\", \"ID Cliente\", \"ID Produto\", \"Canal\", \"Motivo Devolução\", \"Quantidade Devolvida\", \"Valor Devolvido\", \"Custo Recuperado\"})",
+                "in",
+                "    Selecionadas"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "fAssinaturas",
+        "lineageTag": "5c3118ec-acbc-5516-af49-6543e0deb6e6",
+        "columns": [
+          {
+            "name": "ID Assinatura",
+            "dataType": "string",
+            "sourceColumn": "ID Assinatura",
+            "lineageTag": "cfb92ce7-a9dc-5dec-ab45-12898ba6b156",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ID Cliente",
+            "dataType": "string",
+            "sourceColumn": "ID Cliente",
+            "lineageTag": "e553f00f-7cc3-5652-a3a5-3c882801405a",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Plano",
+            "dataType": "string",
+            "sourceColumn": "Plano",
+            "lineageTag": "0948b6c0-df91-5ad8-bd93-0539541ca5c9",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Valor Mensal",
+            "dataType": "double",
+            "sourceColumn": "Valor Mensal",
+            "lineageTag": "2f88d37c-2c0d-51d6-9006-ca40200081e1",
+            "summarizeBy": "none",
+            "formatString": "#,##0.00",
+            "isHidden": true
+          },
+          {
+            "name": "Data Início",
+            "dataType": "dateTime",
+            "sourceColumn": "Data Início",
+            "lineageTag": "cd632904-e03d-5ccb-9cd8-14c326d4cb15",
+            "summarizeBy": "none",
+            "formatString": "dd/mm/yyyy",
+            "isHidden": true
+          },
+          {
+            "name": "Data Cancelamento",
+            "dataType": "dateTime",
+            "sourceColumn": "Data Cancelamento",
+            "lineageTag": "dbdaa1fa-6514-5e65-a5a8-a3e6d738c776",
+            "summarizeBy": "none",
+            "formatString": "dd/mm/yyyy",
+            "isHidden": true
+          },
+          {
+            "name": "Coorte",
+            "dataType": "dateTime",
+            "sourceColumn": "Coorte",
+            "lineageTag": "cc0986eb-fe7d-5d86-b6a2-00da22e8e20e",
+            "summarizeBy": "none",
+            "formatString": "MMM/yyyy"
+          },
+          {
+            "name": "Meses Até Cancelar",
+            "dataType": "int64",
+            "sourceColumn": "Meses Até Cancelar",
+            "lineageTag": "85bf1b77-aad6-5f2a-bdd9-d480c93abe7d",
+            "summarizeBy": "none",
+            "formatString": "0",
+            "isHidden": true
+          },
+          {
+            "name": "Motivo Cancelamento",
+            "dataType": "string",
+            "sourceColumn": "Motivo Cancelamento",
+            "lineageTag": "118ca60b-dd41-57a4-bacd-ee109a0e662f",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "fAssinaturas",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = Csv.Document(File.Contents(PastaDados & \"\\assinaturas.csv\"), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.None]),",
+                "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+                "    VazioParaNulo = Table.ReplaceValue(Cabecalho, \"\", null, Replacer.ReplaceValue, {\"data_cancelamento\", \"motivo_cancelamento\"}),",
+                "    Tipos = Table.TransformColumnTypes(VazioParaNulo, {{\"assinatura_id\", type text}, {\"cliente_id\", type text}, {\"plano\", type text}, {\"valor_mensal\", type number}, {\"data_inicio\", type date}, {\"data_cancelamento\", type date}, {\"motivo_cancelamento\", type text}}, \"pt-BR\"),",
+                "    Coorte = Table.AddColumn(Tipos, \"Coorte\", each Date.StartOfMonth([data_inicio]), type date),",
+                "    MesesAteCancelar = Table.AddColumn(Coorte, \"Meses Até Cancelar\", each if [data_cancelamento] = null then null else (Date.Year([data_cancelamento]) - Date.Year([data_inicio])) * 12 + Date.Month([data_cancelamento]) - Date.Month([data_inicio]), Int64.Type),",
+                "    MotivoPreenchido = Table.AddColumn(MesesAteCancelar, \"Motivo Cancelamento\", each if [data_cancelamento] = null then null else if [motivo_cancelamento] = null then \"Não informado\" else [motivo_cancelamento], type text),",
+                "    SemMotivoOriginal = Table.RemoveColumns(MotivoPreenchido, {\"motivo_cancelamento\"}),",
+                "    Renomeadas = Table.RenameColumns(SemMotivoOriginal, {{\"assinatura_id\", \"ID Assinatura\"}, {\"cliente_id\", \"ID Cliente\"}, {\"plano\", \"Plano\"}, {\"valor_mensal\", \"Valor Mensal\"}, {\"data_inicio\", \"Data Início\"}, {\"data_cancelamento\", \"Data Cancelamento\"}})",
+                "in",
+                "    Renomeadas"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dProduto",
+        "lineageTag": "1cace80e-5aba-5b35-b6b3-3ba0e0a6d2f6",
+        "columns": [
+          {
+            "name": "ID Produto",
+            "dataType": "string",
+            "sourceColumn": "ID Produto",
+            "lineageTag": "281a0991-2923-5378-be99-76068dd561c7",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Produto",
+            "dataType": "string",
+            "sourceColumn": "Produto",
+            "lineageTag": "f843e821-7e12-5ff5-9331-8aad29a04a37",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Categoria",
+            "dataType": "string",
+            "sourceColumn": "Categoria",
+            "lineageTag": "e0a7d78d-7f43-5b9b-8e3c-ce2c4038c276",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Custo Unitário",
+            "dataType": "double",
+            "sourceColumn": "Custo Unitário",
+            "lineageTag": "3771f061-11ea-5eca-99cc-fa1b20004cba",
+            "summarizeBy": "none",
+            "formatString": "#,##0.00",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dProduto",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = Csv.Document(File.Contents(PastaDados & \"\\produtos.csv\"), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.None]),",
+                "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+                "    Tipos = Table.TransformColumnTypes(Cabecalho, {{\"produto_id\", type text}, {\"produto\", type text}, {\"categoria\", type text}, {\"custo_unitario\", type number}}, \"pt-BR\"),",
+                "    Renomeadas = Table.RenameColumns(Tipos, {{\"produto_id\", \"ID Produto\"}, {\"produto\", \"Produto\"}, {\"categoria\", \"Categoria\"}, {\"custo_unitario\", \"Custo Unitário\"}})",
+                "in",
+                "    Renomeadas"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dCliente",
+        "lineageTag": "a4d05bf3-8790-5cbf-90d6-46edfcdaa0ec",
+        "columns": [
+          {
+            "name": "ID Cliente",
+            "dataType": "string",
+            "sourceColumn": "ID Cliente",
+            "lineageTag": "c70c8125-1bc1-562f-a849-21f27169af14",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "UF",
+            "dataType": "string",
+            "sourceColumn": "UF",
+            "lineageTag": "f89319ff-d1a0-51f6-890a-480f82d3361f",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Faixa Etária",
+            "dataType": "string",
+            "sourceColumn": "Faixa Etária",
+            "lineageTag": "4a7386aa-2783-50b5-9210-1479b4c66d0a",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dCliente",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Fonte = Csv.Document(File.Contents(PastaDados & \"\\clientes.csv\"), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.None]),",
+                "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+                "    Siglas = [#\"SÃO PAULO\" = \"SP\", #\"RIO DE JANEIRO\" = \"RJ\", #\"MINAS GERAIS\" = \"MG\", #\"PARANÁ\" = \"PR\", #\"RIO GRANDE DO SUL\" = \"RS\", #\"BAHIA\" = \"BA\", #\"PERNAMBUCO\" = \"PE\"],",
+                "    EstadoPadronizado = Table.TransformColumns(Cabecalho, {{\"estado\", each let Texto = Text.Upper(Text.Trim(_)) in Record.FieldOrDefault(Siglas, Texto, Texto), type text}}),",
+                "    FaixaPreenchida = Table.TransformColumns(EstadoPadronizado, {{\"faixa_etaria\", each if _ = null or _ = \"\" then \"Não informado\" else _, type text}}),",
+                "    Tipos = Table.TransformColumnTypes(FaixaPreenchida, {{\"cliente_id\", type text}}),",
+                "    Renomeadas = Table.RenameColumns(Tipos, {{\"cliente_id\", \"ID Cliente\"}, {\"estado\", \"UF\"}, {\"faixa_etaria\", \"Faixa Etária\"}})",
+                "in",
+                "    Renomeadas"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dCanal",
+        "lineageTag": "35f3bd5e-f1f1-5bdb-8cca-4427045be6d5",
+        "columns": [
+          {
+            "name": "Canal",
+            "dataType": "string",
+            "sourceColumn": "Canal",
+            "lineageTag": "b2692f37-035a-558e-b6d1-341faa45b5ea",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dCanal",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Canais = Table.Distinct(Table.SelectColumns(stgPedidos, {\"canal\"})),",
+                "    Renomeadas = Table.RenameColumns(Canais, {{\"canal\", \"Canal\"}})",
+                "in",
+                "    Renomeadas"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dCalendario",
+        "lineageTag": "2461b729-66fa-590a-a3f4-3198ba912547",
+        "dataCategory": "Time",
+        "columns": [
+          {
+            "name": "Data",
+            "dataType": "dateTime",
+            "sourceColumn": "Data",
+            "lineageTag": "fc712077-4b79-5854-aca3-3e11e4b1fa81",
+            "summarizeBy": "none",
+            "formatString": "dd/mm/yyyy",
+            "isKey": true
+          },
+          {
+            "name": "Ano",
+            "dataType": "int64",
+            "sourceColumn": "Ano",
+            "lineageTag": "45b4478c-0d05-515f-b954-463e06958240",
+            "summarizeBy": "none",
+            "formatString": "0"
+          },
+          {
+            "name": "Mês Número",
+            "dataType": "int64",
+            "sourceColumn": "Mês Número",
+            "lineageTag": "a110850f-70ec-5bc4-b0d5-02e9b4e59abb",
+            "summarizeBy": "none",
+            "formatString": "0",
+            "isHidden": true
+          },
+          {
+            "name": "Mês",
+            "dataType": "string",
+            "sourceColumn": "Mês",
+            "lineageTag": "80b441d8-b452-5303-a813-34814453ae1c",
+            "summarizeBy": "none",
+            "sortByColumn": "Mês Número"
+          },
+          {
+            "name": "Trimestre",
+            "dataType": "string",
+            "sourceColumn": "Trimestre",
+            "lineageTag": "f417822a-fffe-55e3-a779-fca6da4f4c44",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Mês Início",
+            "dataType": "dateTime",
+            "sourceColumn": "Mês Início",
+            "lineageTag": "14c1de25-3345-5ba5-a261-ae4ea6597f57",
+            "summarizeBy": "none",
+            "formatString": "MMM/yyyy"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dCalendario",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Inicio = #date(2024, 1, 1),",
+                "    Fim = #date(2025, 12, 31),",
+                "    Datas = List.Dates(Inicio, Duration.Days(Fim - Inicio) + 1, #duration(1, 0, 0, 0)),",
+                "    Tabela = Table.FromList(Datas, Splitter.SplitByNothing(), type table [Data = date]),",
+                "    Ano = Table.AddColumn(Tabela, \"Ano\", each Date.Year([Data]), Int64.Type),",
+                "    MesNumero = Table.AddColumn(Ano, \"Mês Número\", each Date.Month([Data]), Int64.Type),",
+                "    Mes = Table.AddColumn(MesNumero, \"Mês\", each Text.Proper(Text.Start(Date.MonthName([Data], \"pt-BR\"), 3)), type text),",
+                "    Trimestre = Table.AddColumn(Mes, \"Trimestre\", each \"T\" & Text.From(Date.QuarterOfYear([Data])), type text),",
+                "    MesInicio = Table.AddColumn(Trimestre, \"Mês Início\", each Date.StartOfMonth([Data]), type date)",
+                "in",
+                "    MesInicio"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "dMesDeVida",
+        "lineageTag": "d77359c1-6191-5dba-a2f9-28a872e93b72",
+        "columns": [
+          {
+            "name": "Mês de Vida",
+            "dataType": "int64",
+            "sourceColumn": "Mês de Vida",
+            "lineageTag": "a9bccdd4-b10a-52fd-bb29-d705287ae18d",
+            "summarizeBy": "none",
+            "formatString": "0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "dMesDeVida",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Numeros = List.Numbers(0, 13),",
+                "    Tabela = Table.FromList(Numeros, Splitter.SplitByNothing(), type table [#\"Mês de Vida\" = Int64.Type])",
+                "in",
+                "    Tabela"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Medidas",
+        "lineageTag": "84b223a6-25f7-56d4-a73f-b7723a4bab97",
+        "columns": [
+          {
+            "name": "Coluna",
+            "dataType": "string",
+            "sourceColumn": "Coluna",
+            "lineageTag": "aac89b38-dc14-5fc9-8a00-2a5c199a576b",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Medidas",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Tabela = #table(type table [Coluna = text], {})",
+                "in",
+                "    Tabela"
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Receita Bruta",
+            "expression": [
+              "SUM(fVendas[Valor Bruto])"
+            ],
+            "formatString": "\"R$\" #,##0",
+            "displayFolder": "Vendas",
+            "lineageTag": "a75f0e00-49b6-5a91-82c3-4486c7ea0b2a"
+          },
+          {
+            "name": "Descontos",
+            "expression": [
+              "SUM(fVendas[Valor Desconto])"
+            ],
+            "formatString": "\"R$\" #,##0",
+            "displayFolder": "Vendas",
+            "lineageTag": "f38f02bc-6ac9-5e7d-ad1a-66086d580857"
+          },
+          {
+            "name": "Receita Faturada",
+            "expression": [
+              "[Receita Bruta] - [Descontos]"
+            ],
+            "formatString": "\"R$\" #,##0",
+            "displayFolder": "Vendas",
+            "lineageTag": "d0de972c-1c59-5e05-b61d-1658e9895e9b"
+          },
+          {
+            "name": "Valor Devolvido",
+            "expression": [
+              "SUM(fDevolucoes[Valor Devolvido])"
+            ],
+            "formatString": "\"R$\" #,##0",
+            "displayFolder": "Devoluções",
+            "lineageTag": "dffcfdc2-ea4d-547b-81b1-73cb79a8ca2c"
+          },
+          {
+            "name": "Receita Líquida",
+            "expression": [
+              "[Receita Faturada] - [Valor Devolvido]"
+            ],
+            "formatString": "\"R$\" #,##0",
+            "displayFolder": "Vendas",
+            "lineageTag": "1d993842-314a-5cf7-9642-fa6d6b02f52f"
+          },
+          {
+            "name": "Pedidos",
+            "expression": [
+              "DISTINCTCOUNT(fVendas[Pedido])"
+            ],
+            "formatString": "#,##0",
+            "displayFolder": "Vendas",
+            "lineageTag": "ae55c922-0a33-56be-9f48-ef84b12cfec5"
+          },
+          {
+            "name": "Ticket Médio",
+            "expression": [
+              "DIVIDE([Receita Faturada], [Pedidos])"
+            ],
+            "formatString": "\"R$\" #,##0.00",
+            "displayFolder": "Vendas",
+            "lineageTag": "9546833d-ba5f-5d61-aeeb-e02899086620"
+          },
+          {
+            "name": "Receita Líquida Ano Anterior",
+            "expression": [
+              "CALCULATE([Receita Líquida], SAMEPERIODLASTYEAR(dCalendario[Data]))"
+            ],
+            "formatString": "\"R$\" #,##0",
+            "displayFolder": "Tempo",
+            "lineageTag": "eabbaa1e-7e07-5c07-aae5-dac90e7397b1"
+          },
+          {
+            "name": "Crescimento %",
+            "expression": [
+              "VAR Anterior = [Receita Líquida Ano Anterior]",
+              "RETURN",
+              "    IF(",
+              "        HASONEVALUE(dCalendario[Ano]),",
+              "        DIVIDE([Receita Líquida] - Anterior, Anterior)",
+              "    )"
+            ],
+            "formatString": "0.0%",
+            "displayFolder": "Tempo",
+            "lineageTag": "3f96a801-20b9-5c36-82db-28b351ee1087"
+          },
+          {
+            "name": "Receita Líquida Acumulada",
+            "expression": [
+              "TOTALYTD([Receita Líquida], dCalendario[Data])"
+            ],
+            "formatString": "\"R$\" #,##0",
+            "displayFolder": "Tempo",
+            "lineageTag": "c1df5577-3fc3-5f01-bcdb-6cd7c2c5849b"
+          },
+          {
+            "name": "Custo Vendido",
+            "expression": [
+              "SUM(fVendas[Custo])"
+            ],
+            "formatString": "\"R$\" #,##0",
+            "displayFolder": "Margem",
+            "lineageTag": "3343474f-62c2-504f-b960-cfff55663dba"
+          },
+          {
+            "name": "Custo Recuperado Total",
+            "expression": [
+              "SUM(fDevolucoes[Custo Recuperado])"
+            ],
+            "formatString": "\"R$\" #,##0",
+            "displayFolder": "Margem",
+            "lineageTag": "10c90274-a135-5b30-b5bc-33215a5c95a1"
+          },
+          {
+            "name": "Margem Aparente %",
+            "expression": [
+              "DIVIDE([Receita Faturada] - [Custo Vendido], [Receita Faturada])"
+            ],
+            "formatString": "0.0%",
+            "displayFolder": "Margem",
+            "lineageTag": "4c91e812-18b1-5a26-a9c3-9d1def89d8b0"
+          },
+          {
+            "name": "Margem Real",
+            "expression": [
+              "[Receita Líquida] - ([Custo Vendido] - [Custo Recuperado Total])"
+            ],
+            "formatString": "\"R$\" #,##0",
+            "displayFolder": "Margem",
+            "lineageTag": "852b54ff-6d16-5b24-9cbf-72a94dbc586f"
+          },
+          {
+            "name": "Margem Real %",
+            "expression": [
+              "DIVIDE([Margem Real], [Receita Líquida])"
+            ],
+            "formatString": "0.0%",
+            "displayFolder": "Margem",
+            "lineageTag": "80108667-f1a6-5920-a599-1001fbb14b7f"
+          },
+          {
+            "name": "Itens Devolvidos",
+            "expression": [
+              "SUM(fDevolucoes[Quantidade Devolvida])"
+            ],
+            "formatString": "#,##0",
+            "displayFolder": "Devoluções",
+            "lineageTag": "e713a161-b0c6-5809-926e-b170def91a9d"
+          },
+          {
+            "name": "Taxa de Devolução %",
+            "expression": [
+              "DIVIDE([Itens Devolvidos], SUM(fVendas[Quantidade]))"
+            ],
+            "formatString": "0.0%",
+            "displayFolder": "Devoluções",
+            "lineageTag": "e013e8d8-42b7-514b-9dd2-aaa53ec43cad"
+          },
+          {
+            "name": "Novos Assinantes",
+            "expression": [
+              "COUNTROWS(fAssinaturas)"
+            ],
+            "formatString": "#,##0",
+            "displayFolder": "Assinaturas",
+            "lineageTag": "76cf2aba-41cb-59cb-91d0-527836e048ed"
+          },
+          {
+            "name": "Cancelamentos",
+            "expression": [
+              "CALCULATE(",
+              "    COUNT(fAssinaturas[Data Cancelamento]),",
+              "    USERELATIONSHIP(fAssinaturas[Data Cancelamento], dCalendario[Data])",
+              ")"
+            ],
+            "formatString": "#,##0",
+            "displayFolder": "Assinaturas",
+            "lineageTag": "75424cf4-58b3-5638-b894-c3d57fb43e69"
+          },
+          {
+            "name": "Assinantes Ativos",
+            "expression": [
+              "VAR Fim = MAX(dCalendario[Data])",
+              "RETURN",
+              "    CALCULATE(",
+              "        COUNTROWS(fAssinaturas),",
+              "        REMOVEFILTERS(dCalendario),",
+              "        fAssinaturas[Data Início] <= Fim,",
+              "        ISBLANK(fAssinaturas[Data Cancelamento]) || fAssinaturas[Data Cancelamento] > Fim",
+              "    )"
+            ],
+            "formatString": "#,##0",
+            "displayFolder": "Assinaturas",
+            "lineageTag": "8325276a-3ebf-5470-823d-2ed819f5c611"
+          },
+          {
+            "name": "Assinantes no Início",
+            "expression": [
+              "VAR InicioPeriodo = MIN(dCalendario[Data])",
+              "RETURN",
+              "    CALCULATE(",
+              "        COUNTROWS(fAssinaturas),",
+              "        REMOVEFILTERS(dCalendario),",
+              "        fAssinaturas[Data Início] < InicioPeriodo,",
+              "        ISBLANK(fAssinaturas[Data Cancelamento]) || fAssinaturas[Data Cancelamento] >= InicioPeriodo",
+              "    )"
+            ],
+            "formatString": "#,##0",
+            "displayFolder": "Assinaturas",
+            "lineageTag": "edc36dfa-b456-5869-8986-a20d23890f78"
+          },
+          {
+            "name": "Receita Recorrente Mensal",
+            "expression": [
+              "VAR Fim = MAX(dCalendario[Data])",
+              "RETURN",
+              "    CALCULATE(",
+              "        SUM(fAssinaturas[Valor Mensal]),",
+              "        REMOVEFILTERS(dCalendario),",
+              "        fAssinaturas[Data Início] <= Fim,",
+              "        ISBLANK(fAssinaturas[Data Cancelamento]) || fAssinaturas[Data Cancelamento] > Fim",
+              "    )"
+            ],
+            "formatString": "\"R$\" #,##0",
+            "displayFolder": "Assinaturas",
+            "lineageTag": "8fc971c1-d134-5378-af14-706f0ac6fa1f"
+          },
+          {
+            "name": "Churn Mensal %",
+            "expression": [
+              "AVERAGEX(",
+              "    VALUES(dCalendario[Mês Início]),",
+              "    DIVIDE([Cancelamentos] + 0, [Assinantes no Início])",
+              ")"
+            ],
+            "formatString": "0.0%",
+            "displayFolder": "Assinaturas",
+            "lineageTag": "52f640fc-6885-5d89-8d42-eb7e1f909929"
+          },
+          {
+            "name": "Retenção %",
+            "expression": [
+              "VAR MesVida = SELECTEDVALUE(dMesDeVida[Mês de Vida])",
+              "VAR UltimoMes = DATE(2025, 12, 1)",
+              "VAR Elegiveis =",
+              "    FILTER(",
+              "        fAssinaturas,",
+              "        EDATE(fAssinaturas[Coorte], MesVida) <= UltimoMes",
+              "    )",
+              "VAR Retidos =",
+              "    FILTER(",
+              "        Elegiveis,",
+              "        ISBLANK(fAssinaturas[Meses Até Cancelar]) || fAssinaturas[Meses Até Cancelar] > MesVida",
+              "    )",
+              "RETURN",
+              "    IF(",
+              "        NOT ISBLANK(MesVida),",
+              "        DIVIDE(COUNTROWS(Retidos), COUNTROWS(Elegiveis))",
+              "    )"
+            ],
+            "formatString": "0%",
+            "displayFolder": "Assinaturas",
+            "lineageTag": "7f1ef2bb-f267-5277-9701-c3aaabb08cf8"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "78d8b056-6acd-5154-9b37-f063f0bf4824",
+        "fromTable": "fVendas",
+        "fromColumn": "Data",
+        "toTable": "dCalendario",
+        "toColumn": "Data"
+      },
+      {
+        "name": "292253df-5cb7-5f1a-9b9d-0d242d04dbb2",
+        "fromTable": "fVendas",
+        "fromColumn": "ID Produto",
+        "toTable": "dProduto",
+        "toColumn": "ID Produto"
+      },
+      {
+        "name": "1ac415e8-bece-5dc8-8ee5-d23eb652bccc",
+        "fromTable": "fVendas",
+        "fromColumn": "ID Cliente",
+        "toTable": "dCliente",
+        "toColumn": "ID Cliente"
+      },
+      {
+        "name": "7619f847-7495-5a81-8c3d-d610f22edf4a",
+        "fromTable": "fVendas",
+        "fromColumn": "Canal",
+        "toTable": "dCanal",
+        "toColumn": "Canal"
+      },
+      {
+        "name": "a4ed0800-d302-5f2f-8399-c429c5e46fa0",
+        "fromTable": "fDevolucoes",
+        "fromColumn": "Data",
+        "toTable": "dCalendario",
+        "toColumn": "Data"
+      },
+      {
+        "name": "babc405b-25c8-57cd-beed-533bff864a58",
+        "fromTable": "fDevolucoes",
+        "fromColumn": "ID Produto",
+        "toTable": "dProduto",
+        "toColumn": "ID Produto"
+      },
+      {
+        "name": "0339bddc-e9c7-502a-a03b-b0ea9950c961",
+        "fromTable": "fDevolucoes",
+        "fromColumn": "ID Cliente",
+        "toTable": "dCliente",
+        "toColumn": "ID Cliente"
+      },
+      {
+        "name": "3f75a4df-0d6b-50e3-94ca-4b71137b1323",
+        "fromTable": "fDevolucoes",
+        "fromColumn": "Canal",
+        "toTable": "dCanal",
+        "toColumn": "Canal"
+      },
+      {
+        "name": "1b6921fb-1ec9-504c-8cc1-d40958e94d62",
+        "fromTable": "fAssinaturas",
+        "fromColumn": "Data Início",
+        "toTable": "dCalendario",
+        "toColumn": "Data"
+      },
+      {
+        "name": "c637b299-5581-5705-894e-d55f6aeb2a74",
+        "fromTable": "fAssinaturas",
+        "fromColumn": "ID Cliente",
+        "toTable": "dCliente",
+        "toColumn": "ID Cliente"
+      },
+      {
+        "name": "4678beed-5b56-5017-9f69-0f8586277edf",
+        "fromTable": "fAssinaturas",
+        "fromColumn": "Data Cancelamento",
+        "toTable": "dCalendario",
+        "toColumn": "Data",
+        "isActive": false
+      }
+    ],
+    "expressions": [
+      {
+        "name": "PastaDados",
+        "kind": "m",
+        "expression": "\"C:\\PowerBI\\vendas-margem-churn\\dados\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]",
+        "lineageTag": "3aaa4048-23ca-53e8-bf6a-cbae789893a5"
+      },
+      {
+        "name": "stgPedidos",
+        "kind": "m",
+        "expression": [
+          "let",
+          "    Fonte = Csv.Document(File.Contents(PastaDados & \"\\pedidos.csv\"), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.None]),",
+          "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+          "    TextoLimpo = Table.TransformColumns(Cabecalho, {{\"canal\", each Text.Proper(Text.Trim(_)), type text}, {\"status\", each Text.Proper(Text.Trim(_)), type text}}),",
+          "    Tipos = Table.TransformColumnTypes(TextoLimpo, {{\"pedido_id\", type text}, {\"cliente_id\", type text}, {\"data_pedido\", type date}}, \"pt-BR\"),",
+          "    SemDuplicados = Table.Distinct(Tipos, {\"pedido_id\"}),",
+          "    SemCancelados = Table.SelectRows(SemDuplicados, each [status] <> \"Cancelado\")",
+          "in",
+          "    SemCancelados"
+        ],
+        "lineageTag": "fc19a64d-1f59-552b-bd3b-644a1042696d",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "stgItens",
+        "kind": "m",
+        "expression": [
+          "let",
+          "    Fonte = Csv.Document(File.Contents(PastaDados & \"\\itens_pedido.csv\"), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.None]),",
+          "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+          "    Tipos = Table.TransformColumnTypes(Cabecalho, {{\"pedido_id\", type text}, {\"produto_id\", type text}, {\"quantidade\", Int64.Type}, {\"preco_unitario\", type number}, {\"desconto_pct\", type number}}, \"pt-BR\"),",
+          "    SemDuplicados = Table.Distinct(Tipos, {\"pedido_id\", \"produto_id\"})",
+          "in",
+          "    SemDuplicados"
+        ],
+        "lineageTag": "c6937bc8-66de-5d93-a891-c62700144dfb",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      },
+      {
+        "name": "stgDevolucoes",
+        "kind": "m",
+        "expression": [
+          "let",
+          "    Fonte = Csv.Document(File.Contents(PastaDados & \"\\devolucoes.csv\"), [Delimiter = \";\", Encoding = 65001, QuoteStyle = QuoteStyle.None]),",
+          "    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),",
+          "    Tipos = Table.TransformColumnTypes(Cabecalho, {{\"pedido_id\", type text}, {\"produto_id\", type text}, {\"data_devolucao\", type date}, {\"quantidade\", Int64.Type}, {\"motivo\", type text}}, \"pt-BR\"),",
+          "    SemDuplicados = Table.Distinct(Tipos, {\"pedido_id\", \"produto_id\"}),",
+          "    MotivoPreenchido = Table.TransformColumns(SemDuplicados, {{\"motivo\", each if _ = null or Text.Trim(_) = \"\" then \"Não informado\" else _, type text}})",
+          "in",
+          "    MotivoPreenchido"
+        ],
+        "lineageTag": "9779a48a-b991-5610-8902-b7ccc0e3b35c",
+        "annotations": [
+          {
+            "name": "PBI_ResultType",
+            "value": "Table"
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}

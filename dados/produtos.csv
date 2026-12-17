@@ -1,0 +1,25 @@
+produto_id;produto;categoria;custo_unitario
+P001;Fone Bluetooth;Eletrônicos;125,33
+P002;Caixa de Som;Eletrônicos;169,93
+P003;Smartwatch;Eletrônicos;279,93
+P004;Carregador Rápido;Eletrônicos;52,14
+P005;Teclado sem Fio;Eletrônicos;102,34
+P006;Webcam;Eletrônicos;147,33
+P007;Camiseta Básica;Moda;22,76
+P008;Calça Jeans;Moda;62,96
+P009;Tênis Casual;Moda;105,75
+P010;Jaqueta;Moda;114,36
+P011;Vestido;Moda;67,96
+P012;Moletom;Moda;57,36
+P013;Jogo de Panelas;Casa;164,94
+P014;Luminária;Casa;47,95
+P015;Jogo de Cama;Casa;89,95
+P016;Organizador;Casa;22,45
+P017;Cafeteira;Casa;155,94
+P018;Tapete;Casa;65,75
+P019;Kit Skincare;Beleza;45,46
+P020;Perfume;Beleza;89,95
+P021;Secador;Beleza;102,54
+P022;Hidratante;Beleza;14,82
+P023;Protetor Solar;Beleza;21,96
+P024;Escova Modeladora;Beleza;83,94
